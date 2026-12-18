@@ -70,8 +70,8 @@
 <div id="status">Camera off</div>
 <div id="cursor"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="lib/camera_utils/camera_utils.js"></script>
+<script src="lib/hands/hands.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const video = $('v'), cv = $('c'), ctx = cv.getContext('2d');
@@ -175,7 +175,7 @@ function onResults(res) {
 $('start').addEventListener('click', async () => {
   $('start').disabled = true;
   if (typeof Hands === 'undefined' || typeof Camera === 'undefined') {
-    statusEl.textContent = 'Libraries blocked (cdn.jsdelivr.net unreachable)';
+    statusEl.textContent = 'Missing lib/ folder: run the fetch-libs workflow first';
     $('start').disabled = false; return;
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -183,7 +183,7 @@ $('start').addEventListener('click', async () => {
     $('start').disabled = false; return;
   }
   statusEl.textContent = 'Loading model...';
-  const hands = new Hands({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + f });
+  const hands = new Hands({ locateFile: f => 'lib/hands/' + f });
   hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.6 });
   hands.onResults(onResults);
   const cam = new Camera(video, { onFrame: async () => { await hands.send({ image: video }); }, width: 640, height: 480 });
